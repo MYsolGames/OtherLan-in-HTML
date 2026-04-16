@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OtherLan — Unity C# in Browser</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js (3Dビューポート用) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/toolbar.css" />
+  <link rel="stylesheet" href="css/viewport.css" />
+  <link rel="stylesheet" href="css/editor.css" />
+</head>
+<body>
+
+  <!-- ========== APP SHELL ========== -->
+  <div class="app-shell">
+
+    <!-- ===== HEADER / TOOLBAR ===== -->
+    <header class="toolbar" role="banner">
+      <div class="toolbar__brand">
+        <span class="toolbar__logo" aria-hidden="true">◈</span>
+        <span class="toolbar__name">OtherLan</span>
+        <span class="toolbar__tagline">Unity C# in Browser</span>
+      </div>
+
+      <div class="toolbar__controls">
+        <!-- Play / Stop -->
+        <button class="btn btn--play" id="btn-play" title="再生 (Ctrl+Enter)" aria-label="再生">
+          <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span class="btn__label">再生</span>
+        </button>
+
+        <button class="btn btn--stop" id="btn-stop" title="停止" aria-label="停止" disabled>
+          <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 6h12v12H6z"/>
+          </svg>
+          <span class="btn__label">停止</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="toolbar__divider" aria-hidden="true"></div>
+
+        <!-- Scene Selector -->
+        <label class="toolbar__scene-label" for="scene-select">シーン</label>
+        <select class="toolbar__scene-select" id="scene-select" aria-label="サンプルシーンを選択">
+          <option value="">— サンプルを選択 —</option>
+          <option value="rotate">キューブを回転させる</option>
+          <option value="translate">オブジェクトを動かす</option>
+          <option value="scale">スケールを変える</option>
+          <option value="wave">sin波で揺らす</option>
+        </select>
+      </div>
+
+      <div class="toolbar__meta">
+        <span class="toolbar__status" id="status-text">待機中</span>
+        <div class="toolbar__status-dot" id="status-dot" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN WORKSPACE ===== -->
+    <main class="workspace" role="main">
+
+      <!-- LEFT: 3D Viewport -->
+      <section class="panel panel--viewport" aria-label="3Dビューポート">
+        <div class="panel__header">
+          <span class="panel__header-icon" aria-hidden="true">⬡</span>
+          <span class="panel__header-title">Scene View</span>
+          <div class="panel__header-actions">
+            <button class="icon-btn" title="カメラをリセット" aria-label="カメラをリセット">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="viewport__canvas-wrap">
+          <canvas class="viewport__canvas" id="three-canvas" aria-label="3Dシーン"></canvas>
+
+          <!-- 未実行時のオーバーレイ -->
+          <div class="viewport__overlay" id="viewport-overlay">
+            <div class="viewport__overlay-inner">
+              <div class="viewport__overlay-icon" aria-hidden="true">▶</div>
+              <p class="viewport__overlay-text">右のエディタにコードを書いて<br>再生ボタンを押してください</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ビューポート下部情報バー -->
+        <div class="viewport__statusbar">
+          <span id="viewport-fps">FPS: —</span>
+          <span id="viewport-poly">Polygons: —</span>
+          <span id="viewport-cam">Camera: Perspective</span>
+        </div>
+      </section>
+
+      <!-- RESIZE HANDLE -->
+      <div class="resize-handle" id="resize-handle" title="ドラッグでサイズ変更" aria-hidden="true">
+        <div class="resize-handle__grip"></div>
+      </div>
+
+      <!-- RIGHT: Code Editor -->
+      <section class="panel panel--editor" aria-label="コードエディタ">
+        <div class="panel__header">
+          <span class="panel__header-icon" aria-hidden="true">⟨/⟩</span>
+          <span class="panel__header-title">Script Editor</span>
+          <div class="panel__header-actions">
+            <button class="icon-btn" title="コードをクリア" aria-label="コードをクリア" id="btn-clear">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+            <button class="icon-btn" title="コードをコピー" aria-label="コードをコピー" id="btn-copy">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab bar (ファイル名タブ) -->
+        <div class="editor__tabs" role="tablist">
+          <button class="editor__tab editor__tab--active" role="tab" aria-selected="true">
+            <span class="editor__tab-icon" aria-hidden="true">C#</span>
+            <span class="editor__tab-name">MyScript.cs</span>
+          </button>
+        </div>
+
+        <!-- Line numbers + textarea -->
+        <div class="editor__body">
+          <div class="editor__lines" id="line-numbers" aria-hidden="true"></div>
+          <textarea
+            class="editor__textarea"
+            id="code-editor"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            aria-label="C#コードを入力してください"
+            placeholder="// Unity C# コードをここに書いてください
+
+using UnityEngine;
+
+public class MyScript : MonoBehaviour
+{
+    void Start()
+    {
+        // 初期化処理
+    }
+
+    void Update()
+    {
+        // 毎フレーム呼ばれる処理
+    }
+}"
+          ></textarea>
+        </div>
+
+        <!-- Console / Error output -->
+        <div class="editor__console" id="editor-console">
+          <div class="editor__console-header">
+            <span class="editor__console-title">Console</span>
+            <button class="icon-btn icon-btn--sm" id="btn-console-clear" title="コンソールをクリア" aria-label="コンソールをクリア">✕</button>
+          </div>
+          <div class="editor__console-body" id="console-output">
+            <p class="console-line console-line--info">OtherLan が起動しました。コードを書いて ▶ 再生 を押してください。</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="app-footer" role="contentinfo">
+      <span>OtherLan — ブラウザで体験する Unity C#</span>
+      <span>Three.js r128</span>
+    </footer>
+
+  </div><!-- /.app-shell -->
+
+  <!-- Scripts -->
+  <script src="js/viewport.js" defer></script>
+  <script src="js/editor.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

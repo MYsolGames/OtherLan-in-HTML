@@ -1,0 +1,184 @@
+/* ============================================================
+   toolbar.css — 上部ツールバー
+   OtherLan / Unity C# in Browser
+   ============================================================ */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  height: var(--toolbar-h);
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-mid);
+  flex-shrink: 0;
+  user-select: none;
+  position: relative;
+  z-index: 100;
+}
+
+/* ── Brand ───────────────────────────────────────────────── */
+.toolbar__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toolbar__logo {
+  font-size: 20px;
+  color: var(--accent-blue);
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(79,195,247,0.6));
+  animation: logo-pulse 3s ease-in-out infinite;
+}
+
+@keyframes logo-pulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(79,195,247,0.4)); }
+  50%       { filter: drop-shadow(0 0 10px rgba(79,195,247,0.8)); }
+}
+
+.toolbar__name {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+}
+
+.toolbar__tagline {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  font-weight: 400;
+  display: none;
+}
+@media (min-width: 900px) {
+  .toolbar__tagline { display: inline; }
+}
+
+/* ── Controls (center cluster) ───────────────────────────── */
+.toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+}
+
+/* ── Play / Stop Buttons ─────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 32px;
+  border-radius: 5px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  transition: background 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.1s;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.btn__icon { width: 14px; height: 14px; flex-shrink: 0; }
+.btn__label { line-height: 1; }
+
+/* Play */
+.btn--play {
+  background: var(--play-color);
+  color: #fff;
+  box-shadow: 0 0 0 0 rgba(76,175,80,0);
+}
+.btn--play:hover:not(:disabled) {
+  background: var(--play-hover);
+  box-shadow: 0 0 12px rgba(76,175,80,0.45);
+}
+
+/* Stop */
+.btn--stop {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-mid);
+}
+.btn--stop:hover:not(:disabled) {
+  background: rgba(239,83,80,0.15);
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+/* ── Divider ─────────────────────────────────────────────── */
+.toolbar__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+/* ── Scene Select ────────────────────────────────────────── */
+.toolbar__scene-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.toolbar__scene-select {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-mid);
+  color: var(--text-primary);
+  padding: 0 10px;
+  height: 30px;
+  border-radius: 5px;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+  min-width: 180px;
+}
+.toolbar__scene-select:hover,
+.toolbar__scene-select:focus {
+  border-color: var(--accent-blue);
+}
+.toolbar__scene-select option {
+  background: var(--bg-panel);
+}
+
+/* ── Status (right side) ─────────────────────────────────── */
+.toolbar__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toolbar__status {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.toolbar__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+/* 状態クラス（JS から付与） */
+.toolbar__status-dot.is-running {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px rgba(102,187,106,0.7);
+  animation: dot-blink 1s ease-in-out infinite;
+}
+.toolbar__status-dot.is-error {
+  background: var(--accent-red);
+  box-shadow: 0 0 8px rgba(239,83,80,0.7);
+}
+
+@keyframes dot-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}

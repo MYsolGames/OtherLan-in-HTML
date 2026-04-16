@@ -1,0 +1,213 @@
+/* ============================================================
+   main.css — グローバル変数・リセット・シェルレイアウト
+   OtherLan / Unity C# in Browser
+   ============================================================ */
+
+/* ── デザイントークン ─────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg-base:       #111115;
+  --bg-panel:      #1c1c22;
+  --bg-panel-alt:  #18181e;
+  --bg-header:     #141418;
+  --bg-hover:      #2a2a33;
+  --bg-active:     #22222c;
+
+  /* Borders */
+  --border-subtle: #2a2a35;
+  --border-mid:    #383848;
+  --border-accent: #4fc3f7;
+
+  /* Text */
+  --text-primary:  #dde1f0;
+  --text-secondary:#8890aa;
+  --text-muted:    #50546a;
+  --text-accent:   #4fc3f7;
+
+  /* Accent colors */
+  --accent-blue:   #4fc3f7;
+  --accent-green:  #66bb6a;
+  --accent-red:    #ef5350;
+  --accent-orange: #ffa726;
+  --accent-purple: #ab47bc;
+
+  /* Play button */
+  --play-color:    #4caf50;
+  --play-hover:    #66bb6a;
+  --stop-color:    #ef5350;
+
+  /* Fonts */
+  --font-ui:      'Rajdhani', sans-serif;
+  --font-code:    'JetBrains Mono', monospace;
+
+  /* Sizes */
+  --toolbar-h:     48px;
+  --footer-h:      28px;
+  --panel-header-h:36px;
+  --tab-h:         32px;
+  --console-h:     140px;
+  --resize-w:      6px;
+
+  /* Shadows */
+  --shadow-panel:  0 0 0 1px var(--border-subtle);
+  --glow-accent:   0 0 12px rgba(79, 195, 247, 0.25);
+}
+
+/* ── Reset ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { cursor: pointer; background: none; border: none; font-family: inherit; color: inherit; }
+select { cursor: pointer; font-family: inherit; }
+textarea { font-family: var(--font-code); }
+
+/* ── App Shell ───────────────────────────────────────────── */
+.app-shell {
+  display: grid;
+  grid-template-rows: var(--toolbar-h) 1fr var(--footer-h);
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ── Workspace (left | resize | right) ───────────────────── */
+.workspace {
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── Panel base ──────────────────────────────────────────── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel--viewport {
+  flex: 1 1 55%;
+  border-right: none;
+}
+
+.panel--editor {
+  flex: 1 1 45%;
+  border-left: 1px solid var(--border-mid);
+}
+
+/* ── Panel Header ────────────────────────────────────────── */
+.panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--panel-header-h);
+  padding: 0 12px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.panel__header-icon {
+  font-size: 13px;
+  color: var(--text-accent);
+  line-height: 1;
+}
+
+.panel__header-title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.panel__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Icon Button ─────────────────────────────────────────── */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.icon-btn svg { width: 14px; height: 14px; }
+
+.icon-btn--sm { width: 20px; height: 20px; font-size: 10px; }
+
+/* ── Resize Handle ───────────────────────────────────────── */
+.resize-handle {
+  width: var(--resize-w);
+  background: var(--bg-base);
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+  position: relative;
+  z-index: 10;
+}
+.resize-handle:hover,
+.resize-handle.dragging {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+
+.resize-handle__grip {
+  width: 2px;
+  height: 32px;
+  background: var(--border-mid);
+  border-radius: 2px;
+}
+.resize-handle:hover .resize-handle__grip,
+.resize-handle.dragging .resize-handle__grip {
+  background: #fff;
+}
+
+/* ── App Footer ──────────────────────────────────────────── */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: var(--footer-h);
+  background: var(--bg-header);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
