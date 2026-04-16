@@ -38,6 +38,11 @@ document.addEventListener('DOMContentLoaded', () => {
       Editor.log('コードが空です。エディタにコードを入力してください。', 'warn');
       return;
     }
+    
+    if (!code.includes('using UnityEngine;')) {
+      Editor.log('エラー: 「using UnityEngine;」がありません。先頭に記述してください。', 'error');
+      return;
+    }
 
     setStatus('実行中...', 'is-running');
     btnPlay.disabled = true;
