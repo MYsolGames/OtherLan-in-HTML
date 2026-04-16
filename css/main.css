@@ -206,6 +206,17 @@ textarea { font-family: var(--font-code); }
   flex-shrink: 0;
 }
 
+.app-version {
+  font-family: var(--font-code);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--bg-active);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 1px 6px;
+  letter-spacing: 0.04em;
+}
+
 /* ── Scrollbar ───────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg-base); }
