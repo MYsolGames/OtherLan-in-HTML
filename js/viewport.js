@@ -1,12 +1,6 @@
 /**
  * viewport.js — 3Dビューポート初期化・管理
  * OtherLan / Unity C# in Browser
- *
- * TODO:
- *   - Three.js シーンの本実装
- *   - カメラ操作（OrbitControls相当）
- *   - オブジェクト追加・削除 API
- *   - コードパターンからの動作反映
  */
 
 'use strict';
@@ -23,45 +17,36 @@ const Viewport = (() => {
   const polyEl  = document.getElementById('viewport-poly');
   const overlay = document.getElementById('viewport-overlay');
 
-  /** Three.js の読み込み確認後に初期化 */
   function init() {
     if (typeof THREE === 'undefined') {
       console.warn('[Viewport] Three.js が読み込まれていません');
       return;
     }
 
-    // --- Renderer ---
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setClearColor(0x0d0d14, 1);
     resize();
 
-    // --- Scene ---
     scene = new THREE.Scene();
 
-    // --- Camera ---
     camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
     camera.position.set(4, 3, 6);
     camera.lookAt(0, 0, 0);
 
-    // --- Grid (Unity風) ---
     const grid = new THREE.GridHelper(20, 20, 0x2a2a3a, 0x1e1e28);
     scene.add(grid);
 
-    // --- Ambient Light ---
     const ambient = new THREE.AmbientLight(0xffffff, 0.4);
     scene.add(ambient);
 
-    // --- Directional Light ---
     const dirLight = new THREE.DirectionalLight(0x4fc3f7, 0.8);
     dirLight.position.set(5, 10, 7);
     scene.add(dirLight);
 
-    // --- Default Cube (placeholder) ---
     const geo = new THREE.BoxGeometry(1, 1, 1);
     const mat = new THREE.MeshStandardMaterial({
       color: 0x4fc3f7,
-      wireframe: false,
       roughness: 0.4,
       metalness: 0.2,
     });
@@ -69,18 +54,13 @@ const Viewport = (() => {
     cube.name = 'DefaultCube';
     scene.add(cube);
 
-    // --- Axis helper ---
     const axes = new THREE.AxesHelper(2);
     scene.add(axes);
 
-    // --- Resize observer ---
     window.addEventListener('resize', resize);
-
-    // --- Idle render loop (before play) ---
     idleLoop();
   }
 
-  /** アイドル時のゆっくり回転ループ */
   function idleLoop() {
     if (isRunning) return;
     animId = requestAnimationFrame(idleLoop);
@@ -92,7 +72,7 @@ const Viewport = (() => {
     render();
   }
 
-  /** 再生ループ（JS から呼び出される予定） */
+  // ★ 修正: updateFn を毎フレーム呼ぶ汎用ループ
   function playLoop(updateFn) {
     isRunning = true;
     cancelAnimationFrame(animId);
@@ -106,14 +86,29 @@ const Viewport = (() => {
     loop();
   }
 
-  /** 停止 */
+  // ★ 追加: 回転アニメーションを開始する公開メソッド
+  function startRotation() {
+    const cube = scene ? scene.getObjectByName('DefaultCube') : null;
+    if (!cube) return;
+
+    // 再生開始時にリセット
+    cube.rotation.set(0, 0, 0);
+
+    playLoop(() => {
+      // transform.Rotate(0, 90 * Time.deltaTime, 0) 相当
+      cube.rotation.y += (90 * Math.PI / 180) * (1 / 60);
+    });
+  }
+
   function stop() {
     isRunning = false;
     cancelAnimationFrame(animId);
+    // ★ 追加: 停止時にキューブの回転をリセット
+    const cube = scene ? scene.getObjectByName('DefaultCube') : null;
+    if (cube) cube.rotation.set(0, 0, 0);
     idleLoop();
   }
 
-  /** レンダリング & FPS更新 */
   function render() {
     if (!renderer) return;
     renderer.render(scene, camera);
@@ -133,7 +128,6 @@ const Viewport = (() => {
     }
   }
 
-  /** キャンバスサイズをコンテナに合わせる */
   function resize() {
     if (!renderer || !canvas) return;
     const w = canvas.parentElement.clientWidth;
@@ -145,16 +139,13 @@ const Viewport = (() => {
     }
   }
 
-  /** オーバーレイ表示切り替え */
   function showOverlay(visible) {
     if (!overlay) return;
     overlay.classList.toggle('is-hidden', !visible);
   }
 
-  // 公開 API
-  return { init, playLoop, stop, showOverlay, getScene: () => scene, getCamera: () => camera };
+  return { init, playLoop, startRotation, stop, showOverlay, getScene: () => scene, getCamera: () => camera };
 
 })();
 
-// DOMContentLoaded 後に初期化
 document.addEventListener('DOMContentLoaded', () => Viewport.init());
